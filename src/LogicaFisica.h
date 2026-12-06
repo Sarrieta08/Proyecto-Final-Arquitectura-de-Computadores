@@ -8,29 +8,70 @@
 #include "Util.h"
 #include "EstadoJuego.h"
 #include "Impacto.h"
+#include "FisicaAsm.h"
 
 class LogicaFisica {
 public:
     EstadoJuego* estado;
+    // true = usar las funciones hechas en ensamblador
+    bool usarAsm;
 
     LogicaFisica(EstadoJuego* e) {
         estado = e;
+        usarAsm = false;
+#ifdef ASM_ACTIVO
+        usarAsm = true;
+#endif
     }
 
     // Hace todo lo de un cuadro, en orden
     Evento actualizar(Accion accion, int dt) {
         procesarAccion(accion, dt);
-        moverAliens(dt);
+        pasoAliens(dt);
         disparoAlien(dt);
-        moverBalas(dt);
+        pasoBalas(dt);
 
         Impacto lista[MAX_IMPACTOS];
-        int cantidad = detectarColisiones(lista);
+        int cantidad = pasoColisiones(lista);
         resolverImpactos(lista, cantidad);
 
         return verificarCondiciones();
     }
 
+    // Estas tres funciones eligen si usar la version de C++ o la de ensamblador.
+    // La de ensamblador solo se usa si esta compilada (ASM_balas, etc. en el Makefile).
+
+    void pasoBalas(int dt) {
+#ifdef ASM_balas
+        if (usarAsm) {
+            moverBalasAsm(estado->balas, dt);
+            return;
+        }
+#endif
+        moverBalas(dt);
+    }
+
+    int pasoColisiones(Impacto lista[]) {
+#ifdef ASM_colisiones
+        if (usarAsm) {
+            return detectarColisionesAsm(estado, lista);
+        }
+#endif
+        return detectarColisiones(lista);
+    }
+
+    void pasoAliens(int dt) {
+#ifdef ASM_aliens
+        if (usarAsm) {
+            int periodo = calcularPeriodoAliens();
+            estado->datos.periodoAliens = periodo;
+            moverAliensAsm(estado, periodo, dt);
+            return;
+        }
+#endif
+        moverAliens(dt);
+    }
+    
     // Mueve la nave o dispara
     void procesarAccion(Accion accion, int dt) {
         // la recarga va bajando hasta llegar a 0
