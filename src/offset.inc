@@ -61,3 +61,14 @@
 .equ FILA_LIMITE_INF, 23
 .equ COLUMNA_MAX,     79
 .equ MAX_IMPACTOS,    63
+
+@ Tipos de bala (enum TipoBala de Util.h)
+.equ TB_JUGADOR, 0
+.equ TB_ENEMIGA, 1
+
+@ Tipos de impacto (enum TipoImpacto de Util.h)
+.equ TI_BALA_ALIEN,    0
+.equ TI_BALA_NAVE,     1
+.equ TI_BALA_BARRERA,  2
+.equ TI_ALIEN_BARRERA, 3
+.equ TI_INVASION,      4
