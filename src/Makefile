@@ -1,30 +1,48 @@
-# Makefile - Space Invaders (Grupo 2, IC-3101)
+# Makefile - Space Invaders - Grupo 2, IC-3101 - Etapa 3
 #
-#   make          compila el juego
-#   make run      compila y ejecuta el juego
-#   make pruebas  compila y ejecuta las pruebas de LogicaFisica (necesita pruebas.cpp)
-#   make clean    borra los ejecutables
+#   make                juego normal en C++
+#   make run            compila y abre el juego normal
+#   make verificar-asm  revisa que el ensamblador haga lo mismo que C++
+#   make juego-asm      juego usando las funciones en ensamblador
+#   make run-asm        compila y abre el juego con ensamblador
+#   make clean          borra lo compilado
 
-CXX      = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra
-LIBS     = -lncurses
+CXX   = g++
+FLAGS = -std=c++17 -Wall
+LIBS  = -lncurses
 
-EJECUTABLE = juego
-HEADERS    = $(wildcard *.h)
+# Funciones en ensamblador que ya estan listas
+ASM = balas colisiones aliens
 
-all: $(EJECUTABLE)
+# Compilador para ARM de 32 bits:
+#   en la Raspberry (32 bits):  ARM = g++     y  CORRER =  (vacio)
+#   en WSL:                     ARM = arm-linux-gnueabihf-g++ -static
+#                               CORRER = qemu-arm-static
+ARM    = arm-linux-gnueabihf-g++ -static
+CORRER = qemu-arm-static
 
-$(EJECUTABLE): main.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) main.cpp -o $(EJECUTABLE) $(LIBS)
+ARCHIVOS_ASM = $(addsuffix .s,$(ASM))
+DEFINES_ASM  = $(addprefix -DASM_,$(ASM))
 
-run: $(EJECUTABLE)
-	./$(EJECUTABLE)
+all: juego
 
-pruebas: pruebas.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) pruebas.cpp -o pruebas
-	./pruebas
+juego: main.cpp *.h
+	$(CXX) $(FLAGS) main.cpp -o juego $(LIBS)
+
+run: juego
+	./juego
+
+verificar-asm: verificar_asm.cpp *.h $(ARCHIVOS_ASM) offsets.inc
+	$(ARM) $(FLAGS) -marm $(DEFINES_ASM) verificar_asm.cpp $(ARCHIVOS_ASM) -o verificar-asm
+	$(CORRER) ./verificar-asm
+
+juego-asm: main.cpp *.h $(ARCHIVOS_ASM) offsets.inc
+	$(ARM) $(FLAGS) -marm -DASM_ACTIVO $(DEFINES_ASM) main.cpp $(ARCHIVOS_ASM) -o juego-asm $(LIBS)
+
+run-asm: juego-asm
+	$(CORRER) ./juego-asm
 
 clean:
-	rm -f $(EJECUTABLE) pruebas
+	rm -f juego juego-asm verificar-asm
 
-.PHONY: all run pruebas clean
+.PHONY: all run run-asm verificar-asm clean
