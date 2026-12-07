@@ -72,3 +72,8 @@
 .equ TI_BALA_BARRERA,  2
 .equ TI_ALIEN_BARRERA, 3
 .equ TI_INVASION,      4
+
+@ Movimiento de los aliens (Util.h)
+.equ COLUMNA_MIN,          0
+.equ DESPLAZAMIENTO_ALIEN, 1
+.equ BAJADA_ALIEN,         1
