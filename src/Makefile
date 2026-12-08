@@ -5,8 +5,8 @@
 #   make verificar-asm  revisa que el ensamblador haga lo mismo que C++
 #   make juego-asm      juego usando las funciones en ensamblador
 #   make run-asm        compila y abre el juego con ensamblador
-#   make medir          compila medicion.cpp (-O0 y -O2), mide C++ contra
-#                       ensamblador y guarda resultados_O0.txt y resultados_O2.txt
+#   make medir          compila medicion.cpp, mide C++ contra ensamblador
+#                       y guarda los resultados en resultados.txt
 #   make clean          borra lo compilado
 
 CXX   = g++
@@ -49,21 +49,14 @@ verificar-asm: verificar_asm.cpp *.h $(ARCHIVOS_ASM) offsets.inc
 	$(CORRER) ./verificar-asm
 
 # ---------------- medicion ----------------
-medicion-O0: medicion.cpp *.h $(ARCHIVOS_ASM) offsets.inc
-	$(ARM) $(FLAGS) -marm -O0 medicion.cpp $(ARCHIVOS_ASM) -o medicion-O0
+# Se compila igual que en la Etapa 2 (sin -O), para comparar C++ contra ensamblador
+medicion: medicion.cpp *.h $(ARCHIVOS_ASM) offsets.inc
+	$(ARM) $(FLAGS) -marm medicion.cpp $(ARCHIVOS_ASM) -o medicion
 
-medicion-O2: medicion.cpp *.h $(ARCHIVOS_ASM) offsets.inc
-	$(ARM) $(FLAGS) -marm -O2 medicion.cpp $(ARCHIVOS_ASM) -o medicion-O2
-
-medir-O0: medicion-O0
-	$(CORRER) ./medicion-O0 ambos | tee resultados_O0.txt
-
-medir-O2: medicion-O2
-	$(CORRER) ./medicion-O2 ambos | tee resultados_O2.txt
-
-medir: medir-O0 medir-O2
+medir: medicion
+	$(CORRER) ./medicion ambos | tee resultados.txt
 
 clean:
-	rm -f juego juego-asm verificar-asm medicion-O0 medicion-O2 resultados_O0.txt resultados_O2.txt
+	rm -f juego juego-asm verificar-asm medicion resultados.txt
 
-.PHONY: all run run-asm verificar-asm medir medir-O0 medir-O2 clean
+.PHONY: all run run-asm verificar-asm medir clean
