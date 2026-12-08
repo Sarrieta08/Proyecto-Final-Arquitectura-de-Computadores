@@ -19,11 +19,11 @@ ASM = balas colisiones aliens
 # Compilador para ARM de 32 bits:
 #   en la Raspberry (32 bits):  ARM = g++     y  CORRER =  (vacio)
 #   en WSL:                     ARM = arm-linux-gnueabihf-g++ -static
-#                               CORRER = qemu-arm-static
+#                               CORRER = qemu-arm
 # OJO: en WSL las mediciones corren simuladas con qemu y los tiempos
 # no sirven para el informe. Las mediciones finales van en la Raspberry.
 ARM    = arm-linux-gnueabihf-g++ -static
-CORRER = qemu-arm-static
+CORRER = qemu-arm
 
 ARCHIVOS_ASM = $(addsuffix .s,$(ASM))
 DEFINES_ASM  = $(addprefix -DASM_,$(ASM))

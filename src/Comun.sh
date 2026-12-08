@@ -20,7 +20,7 @@ elif [ "$MAQUINA" = "aarch64" ]; then
 else
     # Computadora normal (Linux o WSL): se compila para ARM y se simula con qemu
     ARM="arm-linux-gnueabihf-g++ -static"
-    CORRER="qemu-arm-static"
+    CORRER="qemu-arm"
     echo "Computadora $MAQUINA, el ensamblador corre simulado con qemu"
 fi
 echo ""
