@@ -1,0 +1,43 @@
+# Makefile.medicion
+# Programa de medicion de la Etapa 3.
+#
+# En la Raspberry Pi con sistema AA32:
+#   make -f Makefile.medicion medir
+#
+# Esto crea y ejecuta:
+#   medicion-O0
+#   medicion-O2
+#
+# Los resultados quedan guardados en:
+#   resultados_O0.txt
+#   resultados_O2.txt
+
+CXX = g++
+FLAGS = -std=c++17 -Wall -marm
+ASM = balas.s colisiones.s aliens.s
+
+all: medicion-O0 medicion-O2
+
+medicion-O0: medicion.cpp LogicaFisica.h EstadoJuego.h Impacto.h Util.h offsets.inc $(ASM)
+	$(CXX) $(FLAGS) -O0 medicion.cpp $(ASM) -o medicion-O0
+
+medicion-O2: medicion.cpp LogicaFisica.h EstadoJuego.h Impacto.h Util.h offsets.inc $(ASM)
+	$(CXX) $(FLAGS) -O2 medicion.cpp $(ASM) -o medicion-O2
+
+run-O0: medicion-O0
+	./medicion-O0 ambos | tee resultados_O0.txt
+
+run-O2: medicion-O2
+	./medicion-O2 ambos | tee resultados_O2.txt
+
+medir: run-O0 run-O2
+
+# Sirve solo para comprobar la sintaxis de medicion.cpp
+# en una PC sin los archivos de ensamblador.
+solo-cpp:
+	g++ -std=c++17 -Wall -O0 -DSOLO_CPP medicion.cpp -o medicion-cpp
+
+clean:
+	rm -f medicion-O0 medicion-O2 medicion-cpp resultados_O0.txt resultados_O2.txt
+
+.PHONY: all run-O0 run-O2 medir solo-cpp clean
