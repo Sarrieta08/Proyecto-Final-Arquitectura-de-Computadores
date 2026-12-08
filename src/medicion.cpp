@@ -372,9 +372,9 @@ int main(int argc, char* argv[]) {
     cout << "Repeticiones: " << REPETICIONES << endl;
     cout << "Semilla: " << SEMILLA << endl;
     cout << "dt fijo: " << DT << " ms" << endl;
-    cerr << endl;
-    cerr << "Realizando mediciones..." << endl;
-    cerr << "Esto puede tardar unos minutos, no cierre la ventana." << endl;
+    cout << endl;
+    cout << "Realizando mediciones..." << endl;
+    cout << "Esto puede tardar unos minutos, no cierre la ventana." << endl;
 
 #ifdef SOLO_CPP
     if (strcmp(modo, "cpp") != 0) {
@@ -404,8 +404,8 @@ int main(int argc, char* argv[]) {
         imprimirTiempos("C++", cpp);
         imprimirTiempos("ENSAMBLADOR", asmb);
         imprimirComparacion(cpp, asmb);
-        cerr << endl;
-        cerr << "Mediciones terminadas. Resultados guardados en resultados.txt" << endl;
+        cout << endl;
+        cout << "Mediciones terminadas. Resultados guardados en resultados.txt" << endl;
 
         if (!huellasIguales(cpp.huella, asmb.huella)) {
             cerr << endl;
